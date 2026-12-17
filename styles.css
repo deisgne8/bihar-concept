@@ -1356,10 +1356,10 @@ body { font-size: 16px; }
   background: linear-gradient(
     to bottom,
     #011831 0,
-    #011831fc calc(15% + var(--footer-top-space) * .35),
-    #011831f2 calc(15% + var(--footer-top-space) * .75),
-    #011831d9 calc(15% + var(--footer-top-space) + 24px),
-    #011831b3 calc(15% + var(--footer-top-space) + 140px),
+    #011831fc calc(5% + var(--footer-top-space) * .35),
+    #011831f2 calc(5% + var(--footer-top-space) * .75),
+    #011831d9 calc(5% + var(--footer-top-space) + 24px),
+    #011831b3 calc(5% + var(--footer-top-space) + 140px),
     #011831ed 68%,
     #011831dc 86%,
     #011831f2 100%

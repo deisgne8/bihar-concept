@@ -26,7 +26,7 @@ Independent geography audit:
 
 `node scripts/check-globe-routes.cjs --countries /tmp/bihar-countries-50m.json`
 
-60,420 samples checked against Natural Earth 1:50m country polygons, with no open-ocean land intersections. The generalized land polygons do not resolve the Houston Ship Channel, Panama Canal locks/lake, or the immediate Maputo/Cairns harbour interiors. These named, narrowly bounded exceptions are reported separately by the audit. This check does not certify navigational suitability, reef clearance, vessel draft or an actual voyage.
+1,438,272 samples across the visible route traces and animated-dot paths were checked against Natural Earth 1:50m country polygons, covering all six voyages and all 59 global connections, with no open-ocean land intersections. The generalized land polygons do not fully resolve the Houston Ship Channel, Panama and Suez canals, Bosphorus, Western Scheldt/Antwerp docks, Lower Elbe/Hamburg harbour, or the immediate Maputo/Cairns harbour interiors. These named, narrowly bounded exceptions are reported separately by the audit. This check does not certify navigational suitability, reef clearance, vessel draft or an actual voyage.
 
 Sources consulted for narrow passage context:
 
@@ -62,3 +62,31 @@ Run `python3 -m http.server 8765 --bind 127.0.0.1` from the project directory if
 `node scripts/check-globe-inertia.cjs` verifies immediate tracking, direction reversal, release continuity, visible overshoot and return, bounded motion, eventual rest, stationary/delayed release, cancellation, interrupted gestures, date-line continuity, reduced motion, and frame-rate parity at 30/60/120 Hz.
 
 Browser review covered desktop releases with automatic rotation paused in the standalone renderer, mobile layout dragging, elastic tilt, reduced motion, and the refreshed homepage loading `spring-release-5`. No console errors were observed. These are physics and interaction checks, not a device FPS benchmark; physical touch-device testing was not performed.
+
+## Offshore route corrections — 17 December 2026
+
+- Routed the shared Panama-bound and Cartagena connections through Mona Passage between Hispaniola and Puerto Rico; refined the canal waypoints and the Balboa approach.
+- Replaced the Port of Spain shortcut across Venezuela’s Paria coast with a northwest approach to Trinidad.
+- Routed Manila through the bay entrance south of the Bataan headland, moved the Papua New Guinea corridor clear of Palau and Yap, and adjusted the Cai Mep river entrance.
+- Detoured around Elba, used the eastern Solent approach to Southampton, kept the Dardanelles course inside the strait, refined the Maputo entrance, and corrected the Shuwaikh, Antwerp and Hamburg approaches.
+- Placed affected harbour markers on waterside approaches to avoid terminating inside generalized land polygons. Jeddah remains the origin and all 59 global connections remain.
+- Expanded the optional geography audit from the six selected voyages to the complete global network, checking both line geometry and moving-dot interpolation. A spatial polygon index keeps the full audit practical. Real narrow waterways are explicit, bounded exceptions reported separately from open-ocean clearance.
+- Browser reviewed the Caribbean/Panama and Asian island routing, confirmed the homepage loads the updated data, and observed no console errors. Route geometry and existing drag/release checks pass. The courses remain illustrative.
+
+Additional waterway context consulted: [Hamburg Port Authority waterside access](https://www.hamburg-port-authority.de/en/waterway/waterside-access), [ABP Southampton master plan](https://www.abports.co.uk/media/d30dzahj/abp-southampton-masterplan-2026-vfinal.pdf), and [Panama Canal Authority](https://pancanal.com/en/).
+
+### Wider island clearance — 17 December 2026
+
+Moved the Panama-bound and Cartagena transit farther into the open Caribbean after the island passage, and widened the Pacific-side Los Angeles–Panama arc off Baja and Central America. Port endpoints and all 59 connections remain. Browser reviewed the wider gap and refreshed the homepage to `offshore-clearance-8`. The complete geography audit passes for both line traces and moving-dot interpolation.
+
+### Caribbean entry through the requested gap — 17 December 2026
+
+Changed the Panama-bound and Cartagena network courses to approach from the north Atlantic, enter Mona Passage east of Mona Island, then curve southwest through the Caribbean. The Port of Spain approach and the six selected voyages retain their existing courses. All 59 connections remain. The complete line-and-animation geography audit passes; browser review confirmed the curve and the homepage loading `mona-passage-9`, without console errors.
+
+Passage location checked against [NOAA Coast Pilot 5, chapter 13](https://www.nauticalcharts.noaa.gov/publications/coast-pilot/files/cp5/CPB5_C13_WEB.pdf).
+
+### Northern Atlantic clarity — 17 December 2026
+
+Moved the New York connection farther offshore through the central Atlantic and refined its final waterside approach. Removed faint coastlines and land dots from the hidden hemisphere: these were visible through the globe beneath Atlantic routes, incorrectly suggesting overland crossings. Front-facing coastlines, dot styling, route markers, interaction and all 59 connections remain.
+
+The complete geography audit passes for both route traces and animation paths, with named narrow-waterway exceptions reported separately. Existing drag/release checks pass. Browser reviewed the Atlantic-facing view, confirmed the phantom land shapes are gone and the route is clear, and loaded `atlantic-clearance-10` / `opaque-globe-10` on the homepage without console errors.

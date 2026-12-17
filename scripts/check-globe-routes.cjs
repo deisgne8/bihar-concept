@@ -11,6 +11,19 @@ assert.equal(data.voyages.length,6);assert.equal(network.routes.length,59);
 assert.deepEqual(Array.from(M.unwrap([[-170,0],[175,0],[160,0]]),p=>p[0]),[-170,-185,-200]);
 assert.equal(M.uniqueEdges([[M.toVector(0,0),M.toVector(1,0)],[M.toVector(1,0),M.toVector(0,0)]]).length,1);
 const prepared=data.voyages.map(M.prepareVoyage);
+const preparedNetwork=network.routes.map(route=>({
+  id:`network: ${route.port}, ${route.country}`,
+  legs:[M.buildRoute([network.hub.lon,network.hub.lat],route.waypoints)]
+}));
+network.routes.forEach((route,index)=>{
+  const points=preparedNetwork[index].legs[0].points;
+  assert(close(points[0],M.toVector(network.hub.lon,network.hub.lat)),'every global route starts in Jeddah');
+  assert(close(points.at(-1),M.toVector(route.lon,route.lat)),`${route.port}: retain the port endpoint`);
+  points.forEach((p,i)=>{
+    assert(p.every(Number.isFinite));
+    if(i)assert(M.angle(p,points[i-1])<=.121*M.RAD,`${route.port}: no route jumps`);
+  });
+});
 for(const voyage of prepared){
   assert.equal(voyage.legs.length,voyage.ports.length-1,`${voyage.id}: retain every port call`);
   voyage.legs.forEach((leg,index)=>{
@@ -39,7 +52,19 @@ if(option!==-1){
     const rings=p.map(ring);return {name:g.properties.name,rings,bounds:[Math.min(...rings[0].map(p=>p[0])),Math.min(...rings[0].map(p=>p[1])),Math.max(...rings[0].map(p=>p[0])),Math.max(...rings[0].map(p=>p[1]))]};
   }));
   function inside(p,r){let yes=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
-  function land(original){for(const o of polygons){const b=o.bounds,p=[o.rings[0][0][0]+M.longitudeDelta(original[0]-o.rings[0][0][0]),original[1]];
+  // Index candidate polygons so the complete global network can be checked densely.
+  const grid=new Map();
+  for(const polygon of polygons){
+    const b=polygon.bounds;
+    for(let x=Math.floor(b[0]);x<=Math.floor(b[2]);x++)for(let y=Math.floor(b[1]);y<=Math.floor(b[3]);y++){
+      const key=((x+180)%360+360)%360+':'+y;
+      if(!grid.has(key))grid.set(key,[]);
+      grid.get(key).push(polygon);
+    }
+  }
+  function land(original){
+    const key=((Math.floor(original[0])+180)%360+360)%360+':'+Math.floor(original[1]);
+    for(const o of grid.get(key)||[]){const b=o.bounds,p=[o.rings[0][0][0]+M.longitudeDelta(original[0]-o.rings[0][0][0]),original[1]];
     if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])continue;
     if(inside(p,o.rings[0])&&!o.rings.slice(1).some(r=>inside(p,r)))return o.name;}return null;}
   // The generalized shoreline omits these actual narrow waterways/harbour interiors.
@@ -48,15 +73,20 @@ if(option!==-1){
     {name:'Houston Ship Channel',country:'United States of America',box:[-95.29,29.67,-94.98,29.77]},
     {name:'Panama Canal locks and lake',country:'Panama',box:[-79.94,8.88,-79.53,9.4]},
     {name:'Maputo harbour',country:'Mozambique',box:[32.56,-25.99,32.63,-25.94]},
-    {name:'Cairns harbour',country:'Australia',box:[145.77,-16.94,145.82,-16.89]}
+    {name:'Cairns harbour',country:'Australia',box:[145.77,-16.94,145.82,-16.89]},
+    {name:'Suez Canal',country:'Egypt',box:[32.27,29.94,32.61,31.3]},
+    {name:'Bosphorus channel',country:'Turkey',box:[29.04,41.11,29.16,41.22]},
+    {name:'Western Scheldt and Antwerp docks',country:'Netherlands',box:[3.9,51.33,4.27,51.43]},
+    {name:'Western Scheldt and Antwerp docks',country:'Belgium',box:[3.9,51.33,4.27,51.43]},
+    {name:'Lower Elbe and Hamburg harbour',country:'Germany',box:[9.6,53.51,9.92,53.62]}
   ];
   let audited=0;const exceptions=new Set(),failures=[];
-  for(const voyage of prepared)for(const leg of voyage.legs)for(let i=1;i<leg.points.length;i++)for(let j=1;j<=12;j++){
-    const point=M.toGeo(M.slerp(leg.points[i-1],leg.points[i],j/12));audited++;
+  for(const voyage of [...prepared,...preparedNetwork])for(const leg of voyage.legs)for(const chain of [leg.trace,leg.points])for(let i=1;i<chain.length;i++)for(let j=1;j<=12;j++){
+    const point=M.toGeo(M.slerp(chain[i-1],chain[i],j/12));audited++;
     const country=land(point);if(!country)continue;
     const exception=narrowWaterways.find(w=>w.country===country&&point[0]>=w.box[0]&&point[0]<=w.box[2]&&point[1]>=w.box[1]&&point[1]<=w.box[3]);
     if(exception)exceptions.add(exception.name);else failures.push({voyage:voyage.id,country,point});
   }
   assert.equal(failures.length,0,JSON.stringify(failures.slice(0,10)));
-  console.log(`PASS: ${audited.toLocaleString()} geography samples; no open-ocean land crossings. Separately reviewed generalized-waterway exceptions: ${[...exceptions].join(', ')}.`);
+  console.log(`PASS: ${audited.toLocaleString()} geography samples across six voyages and all 59 global connections; no open-ocean land crossings. Separately reviewed generalized-waterway exceptions: ${[...exceptions].join(', ')}.`);
 }

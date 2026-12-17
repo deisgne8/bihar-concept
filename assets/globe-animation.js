@@ -40,7 +40,6 @@ function drawGlowingCoastlines(context, view) {
   const {cx, cy, r, yaw, tilt} = view;
   const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(tilt), d = Math.sin(tilt);
   const front = [new Path2D(), new Path2D(), new Path2D()];
-  const back = new Path2D();
   for (const arc of shorelineVectors) {
     let px, py, pz;
     for (let i = 0; i < arc.length; i += 3) {
@@ -49,10 +48,8 @@ function drawGlowingCoastlines(context, view) {
       const y = arc[i + 1]*c - turnedZ*d;
       const z = arc[i + 1]*d + turnedZ*c;
       if (i > 0) {
-        if (z < 0 && pz < 0) {
-          back.moveTo(cx + px*r, cy - py*r);
-          back.lineTo(cx + x*r, cy - y*r);
-        } else {
+        // Hidden hemisphere coastlines must not appear as land beneath ocean routes.
+        if (z >= 0 || pz >= 0) {
           let ax = px, ay = py, bx = x, by = y;
           if ((z < 0) !== (pz < 0)) {
             const t = pz / (pz - z);
@@ -75,9 +72,6 @@ function drawGlowingCoastlines(context, view) {
   context.strokeStyle = '#2399dd';
   context.shadowColor = '#168ed6';
   context.shadowBlur = 7;
-  context.globalAlpha = .08;
-  context.lineWidth = 2;
-  context.stroke(back);
   front.forEach((path, band) => {
     // A soft broad glow sits underneath a fine, legible coastline.
     context.globalAlpha = .09 + band*.035;
@@ -106,14 +100,14 @@ function m3(context, dots, view, color, size, glow) {
   context.beginPath(); context.arc(cx, cy, r, 0, Math.PI*2); context.fill();
   context.fillStyle = color;
   const a = Math.cos(yaw), b = Math.sin(yaw), c = Math.cos(tilt), d = Math.sin(tilt);
-  for (let band = -1; band < 4; band++) {
-    context.globalAlpha = band < 0 ? .035 : .18 + .115*(band+1);
+  for (let band = 0; band < 4; band++) {
+    context.globalAlpha = .18 + .115*(band+1);
     for (let i = 0; i < dots.length; i += 3) {
       const turnedZ = dots[i]*b + dots[i + 2]*a;
       const x = dots[i]*a - dots[i + 2]*b;
       const y = dots[i + 1]*c - turnedZ*d;
       const z = dots[i + 1]*d + turnedZ*c;
-      if (band < 0 ? z >= 0 : z < band/4 || z >= (band+1)/4) continue;
+      if (z < band/4 || z >= (band+1)/4) continue;
       const dotSize = size*(.7 + .3*Math.max(0,z));
       context.fillRect(cx+x*r-dotSize/2, cy-y*r-dotSize/2, dotSize, dotSize);
     }
